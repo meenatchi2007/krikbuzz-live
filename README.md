@@ -1,4 +1,4 @@
- Krikbuzz Live – Real-Time Cricket Match Centre with AI
+Krikbuzz Live – Real-Time Cricket Match Centre with AI
 
 Krikbuzz Live is a full-stack, real-time cricket match centre built using the MERN stack. It provides live cricket scores, ball-by-ball commentary, match predictions, dynamic leaderboards, real-time fan chat, AI-powered cricket assistance, push notifications, and offline scorecard support.
 
@@ -211,7 +211,6 @@ npm install
 Create backend/.env using backend/.env.example as a template.
 
 Example:
-
 env
 Server
 PORT=5000
@@ -314,7 +313,6 @@ POST /api/auth/signup
 - Description: Register a new fan account.
 - Creates a new user account.
 POST /api/auth/login
-
 - Authentication: Public
 - Description: Authenticate a user.
 - Returns a JWT token after successful login.
@@ -600,7 +598,7 @@ The Node.js + Express backend can be deployed using:
 - DigitalOcean
 - AWS
 
-For Render:
+ For Render:
 
  Setting  - Value 
  Root Directory - backend
@@ -612,7 +610,7 @@ Configure production environment variables in the hosting dashboard.
 Use MongoDB Atlas for the cloud database.
 Production Configuration
 
-Ensure the following are configured:
+ Ensure the following are configured:
 
 - MongoDB Atlas connection.
 - Production JWT secret.
@@ -622,9 +620,9 @@ Ensure the following are configured:
 - Optional Redis configuration.
 - Optional Web Push VAPID keys.
 
-Future Improvements
+ Future Improvements
 
-Potential improvements include:
+ Potential improvements include:
 
 - Integration with official live cricket data providers.
 - More prediction categories and tournament-based competitions.
@@ -636,11 +634,10 @@ Potential improvements include:
 
  Developer
 Project: Krikbuzz Live
-GitHub: [meenatchi2007](https://github.com/meenatchi2007)
+GitHub: https://github.com/meenatchi2007
 
-Repository:[Krikbuzz Live](https://github.com/meenatchi2007/krikbuzz-live)
+Repository:https://github.com/meenatchi2007/krikbuzz-live.git
 
- License
-
+License
 This project is developed as a learning and portfolio project. Add a suitable license file if you intend to distribute or reuse the source code publicly.
 
