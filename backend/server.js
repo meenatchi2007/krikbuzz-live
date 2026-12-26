@@ -1,6 +1,6 @@
 const http = require('http');
 const env = require('./config/env');
-const { connectDB, disconnectDB } = require('./config/db');
+const { connectDB, disconnectDB, getDBStatus } = require('./config/db');
 const { initRedis, closeRedis } = require('./config/redis');
 const { createApp } = require('./app');
 const { initSockets, closeSockets } = require('./sockets');
@@ -23,8 +23,11 @@ async function migrateUsers() {
 }
 
 async function startServer() {
+  env.validateProductionEnv();
+
   await connectDB();
-  console.log('[MongoDB] Connected');
+  const dbStatus = getDBStatus();
+  console.log(`[MongoDB] Connected (db: ${dbStatus.name || 'default'})`);
 
   await initRedis();
   initWebPush();
@@ -37,10 +40,13 @@ async function startServer() {
   const server = http.createServer(app);
   initSockets(server);
 
-  await new Promise((resolve) => {
-    server.listen(env.port, () => {
-      console.log(`[Server] Krikbuzz Live backend listening on http://localhost:${env.port}`);
-      console.log(`[Server] WebSocket endpoints: ws://localhost:${env.port}/ws?matchId=demo&since=0 & /socket.io`);
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(env.port, '0.0.0.0', () => {
+      server.removeListener('error', reject);
+      console.log(`[Server] Krikbuzz Live backend listening on 0.0.0.0:${env.port} (${env.nodeEnv})`);
+      console.log(`[Server] Allowed CORS origins: ${env.corsOrigins.length ? env.corsOrigins.join(', ') : '(none configured)'}`);
+      console.log('[Server] WebSocket endpoints: /ws?matchId=demo&since=0 & /socket.io');
       resolve();
     });
   });
@@ -62,14 +68,22 @@ async function startServer() {
     console.log('[Server] Simulator auto-start disabled (SIMULATOR_AUTO_START=false)');
   }
 
+  let shuttingDown = false;
   const shutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log(`\n[Server] ${signal} received. Shutting down gracefully...`);
-    await stopSimulator();
-    await closeSockets();
-    await new Promise((resolve) => server.close(resolve));
-    await closeRedis();
-    await disconnectDB();
-    process.exit(0);
+    try {
+      await stopSimulator();
+      await closeSockets();
+      await new Promise((resolve) => server.close(() => resolve()));
+      await closeRedis();
+      await disconnectDB();
+      process.exit(0);
+    } catch (err) {
+      console.error('[Server] Error during shutdown:', err.message);
+      process.exit(1);
+    }
   };
 
   process.on('SIGINT', () => shutdown('SIGINT'));
@@ -79,6 +93,10 @@ async function startServer() {
 }
 
 if (require.main === module) {
+  process.on('unhandledRejection', (reason) => {
+    console.error('[Process] Unhandled rejection:', reason);
+  });
+
   startServer().catch((err) => {
     console.error('[Server] Fatal startup error:', err);
     process.exit(1);

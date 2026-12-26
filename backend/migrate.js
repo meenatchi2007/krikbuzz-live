@@ -1,8 +1,12 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
+const env = require('./config/env');
 
 async function run() {
-  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/krikbuzz-live');
+  if (!env.mongodbUri) {
+    throw new Error('MONGODB_URI is required.');
+  }
+  await mongoose.connect(env.mongodbUri);
   console.log('[Migration] Connected to MongoDB');
 
   const User = require('./models/User');

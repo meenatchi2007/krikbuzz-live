@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Backend API, real-time WebSocket server, ball simulator, and AI engine for Krikbuzz Live",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",

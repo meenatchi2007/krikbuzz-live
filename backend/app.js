@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const env = require('./config/env');
+const { getDBStatus } = require('./config/db');
+const { getSimulatorStatus } = require('./simulator/ballSimulator');
 const { apiLimiter } = require('./middleware/rateLimit');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
@@ -17,21 +19,48 @@ function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (env.corsOrigins.includes('*') || env.corsOrigins.includes(origin)) {
+        if (env.isOriginAllowed(origin)) {
           return callback(null, true);
         }
-        return callback(null, true);
+        return callback(null, false);
       },
       credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
   app.use(express.json({ limit: '256kb' }));
   app.use(apiLimiter);
 
-  // Required health check endpoint
+  // Root metadata endpoint for quick browser verification
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      service: 'krikbuzz-live-backend',
+      health: '/api/health',
+    });
+  });
+
+  // Required health check endpoint (keeps exact { status: 'ok' } payload when healthy)
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({ status: 'ok' });
+    const db = getDBStatus();
+    if (!db.connected) {
+      return res.status(503).json({ status: 'error', db: db.state });
+    }
+    return res.status(200).json({ status: 'ok' });
+  });
+
+  // Extended diagnostics without exposing any credentials or connection URIs
+  app.get('/api/health/details', (_req, res) => {
+    const db = getDBStatus();
+    return res.status(db.connected ? 200 : 503).json({
+      status: db.connected ? 'ok' : 'degraded',
+      service: 'krikbuzz-live-backend',
+      environment: env.nodeEnv,
+      database: db,
+      simulator: getSimulatorStatus(),
+      uptimeSeconds: Math.floor(process.uptime()),
+    });
   });
 
   app.use('/api/auth', authRoutes);

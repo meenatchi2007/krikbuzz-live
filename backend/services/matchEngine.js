@@ -123,6 +123,9 @@ async function ensureDefaultAdmin() {
     if (dirty) await existing.save();
     return existing;
   }
+  if (!env.adminPassword) {
+    throw new Error('ADMIN_PASSWORD is required to seed the default admin account.');
+  }
   const passwordHash = await bcrypt.hash(env.adminPassword, 10);
   return User.create({
     name: env.adminName,

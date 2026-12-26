@@ -5,7 +5,11 @@ const apiLimiter = rateLimit({
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.path === '/health' || req.path === '/api/health',
+  skip: (req) =>
+    req.path === '/' ||
+    req.path === '/health' ||
+    req.path === '/api/health' ||
+    req.path === '/api/health/details',
   message: { error: 'Too many requests. Please slow down and try again.' },
 });
 

@@ -149,11 +149,11 @@ function initSockets(httpServer) {
     path: '/socket.io',
     cors: {
       origin: (origin, cb) => {
-        if (!origin) return cb(null, true);
-        if (env.corsOrigins.includes('*') || env.corsOrigins.includes(origin)) return cb(null, true);
-        return cb(null, true); // Allow dev local origins smoothly
+        if (env.isOriginAllowed(origin)) return cb(null, true);
+        return cb(null, false);
       },
       credentials: true,
+      methods: ['GET', 'POST'],
     },
     transports: ['websocket', 'polling'],
   });
