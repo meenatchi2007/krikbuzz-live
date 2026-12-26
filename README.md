@@ -218,42 +218,36 @@ Create backend/.env using backend/.env.example as a template.
 Example:
 
 env
-# Server
+Server
 PORT=5000
 NODE_ENV=development
 
-CLIENT_URL=http://localhost:5173
-CORS_ORIGINS=http://localhost:5173,http://localhost:4173
+CLIENT_URL=https://krikbuzz-live-2.vercel.app
+CORS_ORIGINS=https://krikbuzz-live-2.vercel.app
 
-# MongoDB
-MONGODB_URI=mongodb://127.0.0.1:27017/krikbuzz-live
+MongoDB
+MONGODB_URI=mongodb:mongodb+srv://krikbuzz_user:1CvrZw69OEwt2t9R@cluster0.7fibn2e.mongodb.net/krikbuzz-live
 
-# Authentication
+Authentication
 JWT_SECRET=replace-with-a-strong-random-secret
 JWT_EXPIRES_IN=7d
 
-# Admin Configuration
+ Admin Configuration
 ADMIN_NAME=Match Admin
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=replace-with-a-strong-password
+ADMIN_PASSWORD=Admin@12345
 
-# Simulator
+Simulator
 SIMULATOR_AUTO_START=true
 SIMULATOR_INTERVAL_MS=3000
 DEMO_MATCH_ID=demo
 
-# Google Gemini AI
+ Google Gemini AI
 AI_PROVIDER=gemini
-GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.0-flash
 AI_TIMEOUT_MS=6000
 
-# Optional Redis
-REDIS_URL=
-
-# Optional Web Push
-VAPID_PUBLIC_KEY=
-VAPID_PRIVATE_KEY=
+Optional Web Push
 VAPID_SUBJECT=mailto:admin@example.com
 
 Important:
@@ -315,67 +309,116 @@ http://localhost:5173/match/demo
  API Documentation
  Health Check
 
-| Method | Endpoint | Authentication | Description |
-| GET | /api/health | Public | Backend health status |
+ Method - Endpoint - Authentication - Description 
+ GET - /api/health - Public - Backend health status 
 
-Authentication
+API Documentation
+1. Authentication
+POST /api/auth/signup
+- Authentication: Public
+- Description: Register a new fan account.
+- Creates a new user account.
+POST /api/auth/login
 
-| Method | Endpoint | Authentication | Description |
-| POST | /api/auth/signup` | Public | Register a fan account |
-| POST | /api/auth/login | Public | Authenticate a user |
-| GET | /api/auth/me | Bearer Token | Get current user profile and statistics |
+- Authentication: Public
+- Description: Authenticate a user.
+- Returns a JWT token after successful login.
 
-Signup creates the user account. Login authenticates the user and returns the JWT token.
+GET /api/auth/me
 
-Matches
+- Authentication: Bearer Token
+- Description: Get the current user's profile and statistics.
 
-| Method | Endpoint | Authentication | Description |
-| GET | /api/matches | Public | List all matches |
-| GET | /api/matches/:id | Public | Get match details and scorecard |
-| GET | /api/matches/:id/balls?since=0 | Public | Get deliveries after a sequence number |
-| GET | /api/matches/:id/summaries | Public | Get innings summaries |
-| GET | /api/matches/:id/leaderboard | Optional | Get leaderboard and current user rank |
+### 2. Matches
 
-Predictions
+GET /api/matches
 
-| Method | Endpoint | Authentication | Description |
-| POST | /api/matches/:id/predictions | Bearer Token | Submit an over prediction |
-| GET | /api/matches/:id/predictions/me | Bearer Token | Get personal prediction history |
+- Authentication: Public
+- Description: Get a list of all matches.
 
-Example prediction request:
+GET /api/matches/:id
+
+- Authentication: Public
+- Description: Get match details and scorecard.
+
+GET /api/matches/:id/balls?since=0
+
+- Authentication: Public
+- Description: Get deliveries after a specified sequence number.
+
+GET /api/matches/:id/summaries
+
+- Authentication: Public
+- Description: Get innings summaries.
+
+GET /api/matches/:id/leaderboard
+
+- Authentication: Optional
+- Description: Get the leaderboard and current user's rank.
+
+ 3. Predictions
+
+POST /api/matches/:id/predictions
+
+- Authentication: Bearer Token
+- Description: Submit a prediction for an upcoming over.
+
+Example request:
 json
 {
   "innings": 1,
   "over": 5,
   "bucket": "6-10"
 }
- Chat
 
-| Method | Endpoint | Authentication | Description |
-| GET | /api/matches/:id/chat | Bearer Token | Get approved chat messages |
-| POST | /api/matches/:id/chat | Bearer Token | Send a chat message |
+GET /api/matches/:id/predictions/me
 
-Example:
+- Authentication: Bearer Token
+- Description: Get the current user's prediction history.
+
+ 4. Chat
+
+GET /api/matches/:id/chat
+
+- Authentication: Bearer Token
+- Description: Get approved chat messages.
+
+POST /api/matches/:id/chat
+
+- Authentication: Bearer Token
+- Description: Send a chat message.
+
+Example request:
+
 json
 {
   "text": "What a great over!"
 }
-AI Assistant
 
-| Method | Endpoint | Authentication | Description |
-| POST | /api/matches/:id/ask | Public | Ask a question about the match |
+ 5. AI Assistant
 
-Example:
+POST `/api/matches/:id/ask
+
+- Authentication: Public
+- Description: Ask questions about the match using the AI assistant.
+
+Example request:
 json
 {
   "question": "Who is the top scorer?"
 }
- Admin
 
-| Method | Endpoint | Authentication | Description |
-| POST | /api/matches/:id/simulate | Admin | Trigger or control match simulation |
-| GET | /api/admin/overview | Admin | Get administrative statistics |
+6. Admin
 
+POST /api/matches/:id/simulate
+
+- Authentication: Admin
+- Description: Trigger or control the match simulation.
+
+GET /api/admin/overview
+
+- Authentication: Admin
+- Description: Get administrative statistics.
  WebSocket Communication
 
 Krikbuzz Live supports both Socket.IO and raw WebSocket communication.
@@ -482,24 +525,36 @@ Feature Status
 
 The following table describes the intended implementation scope. Verify each feature against the deployed application and test suite before marking it as production-verified.
 
-| Feature | Status |
-| User Signup and Login | Implemented |
-| JWT Authentication | Implemented |
-| Fan and Admin Roles | Implemented |
-| Live Cricket Scoreboard | Implemented |
-| Ball-by-Ball Commentary | Implemented |
-| Real-Time WebSocket Updates | Implemented |
-| Reconnection Replay | Implemented |
-| Automatic Match Simulator | Implemented |
-| Over Prediction System | Implemented |
-| Live Leaderboard | Implemented |
-| Real-Time Fan Chat | Implemented |
-| AI Match Assistant | Implemented |
-| AI Commentary | Implemented |
-| AI Innings Summaries | Implemented |
-| Push Notifications | Implemented |
-| PWA Offline Support | Implemented |
-| Voice Input and Read-Aloud | Implemented |
+Feature Implementation Status
+
+Authentication
+- User Signup and Login — Implemented
+- JWT Authentication — Implemented
+- Fan and Admin Roles — Implemented
+
+Live Cricket
+- Live Cricket Scoreboard — Implemented
+- Ball-by-Ball Commentary — Implemented
+- Real-Time WebSocket Updates — Implemented
+- Reconnection Replay — Implemented
+- Automatic Match Simulator — Implemented
+
+  Predictions and Leaderboard
+- Over Prediction System — Implemented
+- Live Leaderboard — Implemented
+
+  Fan Interaction
+- Real-Time Fan Chat — Implemented
+
+  AI Features
+- AI Match Assistant — Implemented
+- AI Commentary — Implemented
+- AI Innings Summaries — Implemented
+
+  Notifications and PWA
+- Push Notifications — Implemented
+- PWA Offline Support — Implemented
+- Voice Input and Read-Aloud — Implemented
 
  AI Usage Log
 
@@ -515,7 +570,7 @@ AI tools were used during development to assist with:
 
 AI-generated suggestions and code were reviewed, adapted, and tested as part of the development process.
 
- Deployment
+Deployment
 
 Frontend Deployment
 
@@ -552,10 +607,10 @@ The Node.js + Express backend can be deployed using:
 
 For Render:
 
-| Setting | Value |
-| Root Directory | backend|
-| Build Command | npm install |
-| Start Command | npm start |
+ Setting  - Value 
+ Root Directory - backend
+ Build Command -  npm install 
+ Start Command  - npm start 
 
 Configure production environment variables in the hosting dashboard.
 
