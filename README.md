@@ -131,8 +131,6 @@ Tech Stack
 
  Project Structure
 
- Project Structure
-text
 krikbuzz-live/
 │
 ├── backend/
