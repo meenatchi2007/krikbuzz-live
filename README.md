@@ -131,22 +131,33 @@ Tech Stack
 
  Project Structure
 
+ Project Structure
+text
 krikbuzz-live/
 │
 ├── backend/
+│   │
 │   ├── config/
 │   │   ├── env.js
 │   │   ├── db.js
 │   │   └── redis.js
 │   │
 │   ├── controllers/
+│   │
 │   ├── middleware/
+│   │
 │   ├── models/
+│   │
 │   ├── routes/
+│   │
 │   ├── services/
+│   │
 │   ├── simulator/
+│   │
 │   ├── sockets/
+│   │
 │   ├── tests/
+│   │
 │   ├── utils/
 │   │
 │   ├── app.js
@@ -155,6 +166,7 @@ krikbuzz-live/
 │   └── package.json
 │
 ├── frontend/
+│   │
 │   ├── public/
 │   │   ├── manifest.json
 │   │   ├── sw.js
@@ -168,6 +180,7 @@ krikbuzz-live/
 │   │   ├── pages/
 │   │   ├── services/
 │   │   ├── utils/
+│   │   │
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
@@ -177,11 +190,8 @@ krikbuzz-live/
 │   └── package.json
 │
 ├── README.md
-├── ARCHITECTURE.md
 ├── .gitignore
 └── .env.example
- Installation and Setup
- Prerequisites
 
 Install the following before running the project:
 
