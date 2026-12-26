@@ -129,47 +129,35 @@ Tech Stack
  PWA - Service Worker, Web App Manifest 
  Testing - Jest, Supertest, mongodb-memory-server, socket.io-client 
 
- Project Structure
 
+## Project Structure
+
+```text
 krikbuzz-live/
-│
 ├── backend/
-│   │
 │   ├── config/
 │   │   ├── env.js
 │   │   ├── db.js
 │   │   └── redis.js
-│   │
 │   ├── controllers/
-│   │
 │   ├── middleware/
-│   │
 │   ├── models/
-│   │
 │   ├── routes/
-│   │
 │   ├── services/
-│   │
 │   ├── simulator/
-│   │
 │   ├── sockets/
-│   │
 │   ├── tests/
-│   │
 │   ├── utils/
-│   │
 │   ├── app.js
 │   ├── server.js
 │   ├── .env.example
 │   └── package.json
 │
 ├── frontend/
-│   │
 │   ├── public/
 │   │   ├── manifest.json
 │   │   ├── sw.js
 │   │   └── icon.svg
-│   │
 │   ├── src/
 │   │   ├── components/
 │   │   ├── context/
@@ -178,11 +166,9 @@ krikbuzz-live/
 │   │   ├── pages/
 │   │   ├── services/
 │   │   ├── utils/
-│   │   │
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   │
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
@@ -190,6 +176,7 @@ krikbuzz-live/
 ├── README.md
 ├── .gitignore
 └── .env.example
+```
 
 Install the following before running the project:
 
