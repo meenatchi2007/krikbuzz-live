@@ -1,242 +1,596 @@
-# Krikbuzz Live – Real-Time Cricket Match Centre with AI
+ Krikbuzz Live – Real-Time Cricket Match Centre with AI
 
-Krikbuzz Live is a full-stack real-time cricket match centre featuring live scoreboards, monotonically sequenced ball-by-ball commentary, race-safe WebSocket reconnection replay, an automatic continuous ball simulator, next-over predictions with live tie-consistent leaderboards, AI-moderated fan chat, grounded AI cricket Q&A with voice support, AI innings summaries, wicket push notifications, and PWA offline scorecard caching.
+Krikbuzz Live is a full-stack, real-time cricket match centre built using the MERN stack. It provides live cricket scores, ball-by-ball commentary, match predictions, dynamic leaderboards, real-time fan chat, AI-powered cricket assistance, push notifications, and offline scorecard support.
 
----
+The platform combines real-time communication, AI integration, secure authentication, and interactive cricket features to deliver an engaging experience for cricket fans.
 
-## Features
+ Key Features
 
-- **Live Cricket Scoreboard**: Accurate run/wicket/over tracking (only legal balls advance overs; wides, no-balls, byes, leg-byes, extras, and run rates handled properly).
-- **Ball-by-Ball Commentary**: Real-time delivery feed with visual indicators (Dot, 1, 2, 3, 4, 6, W, WD, NB) and asynchronous non-blocking AI commentary (Gemini API with graceful fallback).
-- **Real-Time WebSocket System & Replay**:
-  - Socket.IO (`/socket.io` and `/ws` with Engine.IO) **and** raw WebSocket (`/ws?matchId=demo&since=15`) support.
-  - Race-safe replay buffer ensures disconnected users receive every missed delivery strictly in ascending `seq` order with zero duplicates or dropped balls.
-  - Optional Redis Pub/Sub adapter for multi-instance horizontal scaling.
-- **Automatic Demo Match Simulator**: Continuously runs match ID `demo` every 3 seconds with singleton duplicate-process protection, realistic outcomes, strike/bowler rotation, innings transitions, and monotonically increasing `seq`.
-- **Over Predictions & Live Leaderboard**:
-  - Predict next over total runs (`0-5`, `6-10`, `11+`).
-  - One prediction per fan per innings per over; locks immediately when the over begins.
-  - Scoring: **10 pts** exact, **3 pts** adjacent, **0 pts** miss.
-  - Live top 10 leaderboard sorted by points with standard competition tie ranking (`1, 1, 3`) and current user rank highlight.
-- **Real-Time Fan Chat**: Authenticated only, stored in MongoDB, rate-limited (**5 messages / user / 10 seconds** → HTTP `429`), HTML sanitized, and moderated by AI + safety rules (abusive content rejected with HTTP `422`).
-- **Ask the Match (AI Cricket Assistant)**: Grounded strictly in verified MongoDB match statistics. Refuses unanswerable/external questions (`"I don't have enough information in the current match data to answer that question."`). Supports Voice Input & Text-to-Speech read-aloud.
-- **AI Innings Summaries**: Generated at the end of each innings with exactly **3 highlights** (Best Batting Performance, Best Bowling Performance, Most Important Turning Point).
-- **Auth & Roles**: JWT Bearer authentication, `bcryptjs` hashing, backend-enforced `fan` and `admin` roles.
-- **Bonus Features**: PWA manifest + service worker offline scorecard cache + online/offline status banner, browser/Web Push wicket alerts, and Voice Ask the Match.
+1. Live Cricket Scoreboard
+- Real-time runs, wickets, and overs tracking.
+- Accurate cricket scoring calculations.
+- Only legal deliveries advance the over.
+- Handles wides, no-balls, byes, leg-byes, and extras.
+- Calculates run rates and innings statistics.
 
----
+2. Ball-by-Ball Commentary
+- Live delivery updates.
+- Visual indicators for Dot, 1, 2, 3, 4, 6, W, WD, and NB.
+- Asynchronous AI-generated commentary using Google Gemini.
+- Deterministic fallback commentary when AI is unavailable.
+- AI processing does not block live score updates.
 
-## Tech Stack
+ 3. Real-Time WebSocket System
+- Socket.IO support.
+- Raw WebSocket support.
+- Reconnection replay using monotonically increasing sequence numbers.
+- Replays missed deliveries after reconnection.
+- Maintains ascending delivery order.
+- Prevents duplicate and missed events during replay and live streaming.
+- Optional Redis Pub/Sub support for horizontal scaling.
 
-- **Frontend**: React 18, Vite, Tailwind CSS v4, React Router DOM, Axios, Socket.IO Client, Lucide React
-- **Backend**: Node.js, Express, MongoDB, Mongoose, Socket.IO, `ws`, JWT, `bcryptjs`, Helmet, Express Rate Limit
-- **AI**: Google Gemini API (`@google/generative-ai`) with strict timeout & fallback handling
-- **Scaling & Extras**: Redis Pub/Sub (`ioredis` + `@socket.io/redis-adapter`), Web Push (`web-push`), PWA Service Worker
+ 4. Automatic Demo Match Simulator
+- Automatically generates cricket deliveries.
+- Default simulation interval: 3 seconds.
+- Realistic delivery outcomes.
+- Strike and bowler rotation.
+- Innings transitions.
+- Monotonically increasing sequence numbers.
+- Singleton protection against duplicate simulator processes.
 
----
+5. Match Predictions
+Fans can predict the total runs scored in the next over.
 
-## Folder Structure
+Prediction categories:
+- 0–5 runs
+- 6–10 runs
+- 11+ runs
 
-```text
+Scoring system:
+
+ Prediction Result - Points 
+ Exact prediction - 10 
+ Adjacent prediction - 3 
+ Incorrect prediction - 0 
+
+Additional functionality:
+- One prediction per fan per innings per over.
+- Predictions lock when the over begins.
+- Prediction results are stored in MongoDB.
+
+6. Live Leaderboard
+- Displays the top 10 players.
+- Updates based on prediction points.
+- Supports standard competition ranking.
+- Handles tied rankings correctly (1, 1, 3).
+- Highlights the current user's rank.
+
+ 7. Real-Time Fan Chat
+- Authenticated users can participate in match discussions.
+- Messages are stored in MongoDB.
+- Rate limiting: 5 messages per user per 10 seconds.
+- HTML sanitization.
+- AI-assisted content moderation and safety rules.
+- Rejects abusive content with HTTP 422.
+- Rejects excessive requests with HTTP 429.
+
+ 8. Ask the Match – AI Cricket Assistant
+- Answers questions about the current match.
+- Uses verified MongoDB match statistics.
+- Provides score, wickets, run rate, top scorer, top bowler, and other available match information.
+- Uses grounded AI responses.
+- Refuses questions that cannot be answered using available match data.
+- Supports voice input and text-to-speech read-aloud.
+
+ 9. AI Innings Summaries
+Generates exactly three highlights at the end of each innings:
+
+1. Best Batting Performance
+2. Best Bowling Performance
+3. Most Important Turning Point
+
+ 10. Authentication and Authorization
+- User signup and login.
+- JWT Bearer authentication.
+- Password hashing using bcryptjs.
+- Fan and admin roles.
+- Backend-enforced authorization.
+- Protected frontend routes.
+
+11. Push Notifications
+- Wicket notifications.
+- Browser notifications.
+- Web Push support.
+- Match-related alerts.
+
+ 12. Progressive Web App (PWA)
+- PWA manifest.
+- Service worker.
+- Offline scorecard caching.
+- Online/offline status indicator.
+- Cached scorecard availability when offline.
+
+Tech Stack
+
+ Category  - Technologies 
+ Frontend - React 18, Vite 
+ Styling - Tailwind CSS v4 
+ Routing - React Router DOM 
+ HTTP Client - Axios 
+ Backend - Node.js, Express.js 
+ Database - MongoDB, Mongoose 
+ Authentication - JWT, bcryptjs
+ Real-Time Communication - Socket.IO, WebSocket 
+ AI Integration - Google Gemini API 
+ Rate Limiting- Express Rate Limit 
+ Security - Helmet 
+ Scaling - Redis, ioredis 
+ Notifications - Web Push 
+ PWA - Service Worker, Web App Manifest 
+ Testing - Jest, Supertest, mongodb-memory-server, socket.io-client 
+
+ Project Structure
+
 krikbuzz-live/
+│
 ├── backend/
-│   ├── config/          # env, db, redis
-│   ├── controllers/     # auth, match, prediction, chat, ai, admin
-│   ├── middleware/      # auth, rateLimit, errorHandler
-│   ├── models/          # User, Match, Ball, Prediction, ChatMessage, InningsSummary, PushSubscription
-│   ├── routes/          # authRoutes, matchRoutes, adminRoutes
-│   ├── services/        # matchEngine, aiService, leaderboardService, pushService
-│   ├── simulator/       # ballSimulator (singleton guard)
-│   ├── sockets/         # eventBus, Socket.IO + raw /ws server with race-safe replay
-│   ├── tests/           # cricket unit tests + full API/WS integration tests
-│   ├── utils/           # cricket calculations & helpers
+│   ├── config/
+│   │   ├── env.js
+│   │   ├── db.js
+│   │   └── redis.js
+│   │
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── simulator/
+│   ├── sockets/
+│   ├── tests/
+│   ├── utils/
+│   │
 │   ├── app.js
 │   ├── server.js
 │   ├── .env.example
 │   └── package.json
+│
 ├── frontend/
-│   ├── public/          # manifest.json, sw.js, icon.svg
+│   ├── public/
+│   │   ├── manifest.json
+│   │   ├── sw.js
+│   │   └── icon.svg
+│   │
 │   ├── src/
-│   │   ├── components/  # LiveScoreboard, BallByBallFeed, PredictionPanel, LeaderboardPanel, FanChatPanel, AskMatchPanel, ScorecardPanel, ProtectedRoute
-│   │   ├── context/     # AuthContext
-│   │   ├── hooks/       # useOnlineStatus
-│   │   ├── layouts/     # MainLayout
-│   │   ├── pages/       # Landing, Signup, Login, Dashboard, MatchCentre, Leaderboard, Profile, AdminDashboard
-│   │   ├── services/    # api.js, socket.js
-│   │   ├── utils/       # format, offlineCache, notifications
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── utils/
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   │
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
+│
+├── README.md
+├── ARCHITECTURE.md
 ├── .gitignore
-└── README.md
-```
+└── .env.example
+ Installation and Setup
+ Prerequisites
 
----
+Install the following before running the project:
 
-## Installation & Setup
+- Node.js 20 or later
+- npm
+- MongoDB local installation or MongoDB Atlas account
+- Git
 
-### 1. Install Dependencies
+ 1. Clone the Repository
 
-```bash
-cd backend && npm install
-cd ../frontend && npm install
-```
+bash
+git clone https://github.com/meenatchi2007/krikbuzz-live.git
 
-### 2. Configure Environment Variables
+cd krikbuzz-live
 
-Copy `backend/.env.example` to `backend/.env`:
+2. Install Backend Dependencies
 
-```env
+bash
+cd backend
+npm install
+
+3. Install Frontend Dependencies
+
+Open another terminal:
+
+bash
+cd frontend
+npm install
+
+4. Configure Environment Variables
+
+Create backend/.env using backend/.env.example as a template.
+
+Example:
+
+env
+# Server
 PORT=5000
 NODE_ENV=development
+
 CLIENT_URL=http://localhost:5173
 CORS_ORIGINS=http://localhost:5173,http://localhost:4173
 
+# MongoDB
 MONGODB_URI=mongodb://127.0.0.1:27017/krikbuzz-live
 
+# Authentication
 JWT_SECRET=replace-with-a-strong-random-secret
 JWT_EXPIRES_IN=7d
 
-# Seeded admin account created automatically if absent
+# Admin Configuration
 ADMIN_NAME=Match Admin
-ADMIN_EMAIL=admin@krikbuzz.live
-ADMIN_PASSWORD=Admin@12345
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-a-strong-password
 
-# Continuous demo simulator
+# Simulator
 SIMULATOR_AUTO_START=true
 SIMULATOR_INTERVAL_MS=3000
 DEMO_MATCH_ID=demo
 
-# Optional Google Gemini API
+# Google Gemini AI
+AI_PROVIDER=gemini
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.0-flash
 AI_TIMEOUT_MS=6000
 
-# Optional Redis Pub/Sub (for horizontal scaling)
+# Optional Redis
 REDIS_URL=
 
-# Optional Web Push VAPID keys
+# Optional Web Push
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
-VAPID_SUBJECT=mailto:admin@krikbuzz.live
-```
+VAPID_SUBJECT=mailto:admin@example.com
 
-> **Note**: When `GEMINI_API_KEY` is omitted, Krikbuzz Live gracefully uses deterministic match-data responses, safety rule moderation, and structured fallback commentary without breaking any live functionality.
+Important:
+- Never commit .env files to GitHub.
+- Use strong production passwords and JWT secrets.
+- Configure production environment variables directly in your hosting platform.
+- URL-encode special characters in MongoDB connection strings.
 
-### 3. MongoDB Setup
+ 5. MongoDB Configuration
+  Local MongoDB:
 
-- **Local**: Start MongoDB (`mongod` or Windows MongoDB Service) listening on `127.0.0.1:27017`.
-- **Cloud**: Create a MongoDB Atlas cluster and paste the connection string into `MONGODB_URI`.
+Start your local MongoDB service and use:
+env
+MONGODB_URI=mongodb://127.0.0.1:27017/krikbuzz-live
 
-### 4. Gemini API Setup
+MongoDB Atlas:
 
-1. Generate an API key in Google AI Studio.
-2. Set `GEMINI_API_KEY=<your-key>` in `backend/.env`.
-3. Restart the backend.
+Create a MongoDB Atlas cluster and configure its connection string:
+env
+mongodb+srv://krikbuzz_user:1CvrZw69OEwt2t9R@cluster0.7fibn2e.mongodb.net/krikbuzz-live
 
-### 5. Run the Application
+Replace the placeholders with your actual database credentials.
 
-Backend:
-```bash
+ 6. Google Gemini API Configuration
+
+To enable Gemini-powered features:
+
+1. Visit Google AI Studio.
+2. Generate an API key.
+3. Add it to your backend environment variables.
+
+env
+GEMINI_API_KEY=your-gemini-api-key
+If the Gemini API key is unavailable, the application is designed to use deterministic fallback responses and commentary where supported.
+7. Run the Backend
+
+bash
 cd backend
-npm start        # or npm run dev
-```
+npm start
 
-Frontend:
-```bash
+For development:
+bash
+npm run dev
+ 8. Run the Frontend
+
+bash
 cd frontend
 npm run dev
-```
 
-Open `http://localhost:5173` (Match Centre: `http://localhost:5173/match/demo`).
+Open:
 
-Default seeded Admin login:
-- Email: `admin@krikbuzz.live`
-- Password: `Admin@12345`
+text
+http://localhost:5173
 
----
+Demo Match Centre:
+text
+http://localhost:5173/match/demo
 
-## API Documentation
+ API Documentation
+ Health Check
 
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | Returns `{ "status": "ok" }` |
-| `POST` | `/api/auth/signup` | Public | Creates a `fan` user, returns `{ token, user }` |
-| `POST` | `/api/auth/login` | Public | Authenticates user, returns `{ token, user }` |
-| `GET` | `/api/auth/me` | Bearer | Returns profile & prediction statistics |
-| `GET` | `/api/matches` | Public | Lists all matches |
-| `GET` | `/api/matches/:id` | Public | Match details, scorecard, innings summaries |
-| `GET` | `/api/matches/:id/balls?since=0` | Public | Returns `{ balls: [...] }` with `seq > since` |
-| `GET` | `/api/matches/:id/summaries` | Public | Returns AI innings summaries |
-| `GET` | `/api/matches/:id/leaderboard` | Optional | Top 10 leaderboard + `currentUser` rank |
-| `POST` | `/api/matches/:id/predictions` | Bearer | Submit `{ innings, over, bucket }` |
-| `GET` | `/api/matches/:id/predictions/me` | Bearer | User's predictions & history |
-| `GET` | `/api/matches/:id/chat` | Bearer | Latest approved fan chat messages |
-| `POST` | `/api/matches/:id/chat` | Bearer | Send `{ text }` (5/10s limit, AI moderated → `422`) |
-| `POST` | `/api/matches/:id/ask` | Public | Grounded Q&A `{ question }` → `{ answer }` |
-| `POST` | `/api/matches/:id/simulate` | Admin | Trigger ball (`{ action: 'ball', count, outcome }`) or `start`/`stop` simulator |
-| `GET` | `/api/admin/overview` | Admin | Stats, simulator status, connected WS counts |
+| Method | Endpoint | Authentication | Description |
+| GET | /api/health | Public | Backend health status |
 
-### WebSocket Endpoints
+Authentication
 
-- **Raw WebSocket**: `ws://localhost:5000/ws?matchId=demo&since=15`
-  - Replays all deliveries with `seq > 15` in strict ascending order, then streams live JSON events (`{ "type": "ball", "seq": 16, "ball": { ... } }`).
-- **Socket.IO**: `http://localhost:5000` (`path: '/socket.io'` or `path: '/ws'`, `query: { matchId: 'demo', since: 15 }`)
-  - Events: `ball`, `commentary`, `match_update`, `over_complete`, `leaderboard`, `summary`, `chat`.
+| Method | Endpoint | Authentication | Description |
+| POST | /api/auth/signup` | Public | Register a fan account |
+| POST | /api/auth/login | Public | Authenticate a user |
+| GET | /api/auth/me | Bearer Token | Get current user profile and statistics |
 
----
+Signup creates the user account. Login authenticates the user and returns the JWT token.
 
-## Testing
+Matches
 
-Run the Jest unit + full HTTP/MongoDB/WebSocket integration test suite (uses `mongodb-memory-server`, no external DB required):
+| Method | Endpoint | Authentication | Description |
+| GET | /api/matches | Public | List all matches |
+| GET | /api/matches/:id | Public | Get match details and scorecard |
+| GET | /api/matches/:id/balls?since=0 | Public | Get deliveries after a sequence number |
+| GET | /api/matches/:id/summaries | Public | Get innings summaries |
+| GET | /api/matches/:id/leaderboard | Optional | Get leaderboard and current user rank |
 
-```bash
+Predictions
+
+| Method | Endpoint | Authentication | Description |
+| POST | /api/matches/:id/predictions | Bearer Token | Submit an over prediction |
+| GET | /api/matches/:id/predictions/me | Bearer Token | Get personal prediction history |
+
+Example prediction request:
+json
+{
+  "innings": 1,
+  "over": 5,
+  "bucket": "6-10"
+}
+ Chat
+
+| Method | Endpoint | Authentication | Description |
+| GET | /api/matches/:id/chat | Bearer Token | Get approved chat messages |
+| POST | /api/matches/:id/chat | Bearer Token | Send a chat message |
+
+Example:
+json
+{
+  "text": "What a great over!"
+}
+AI Assistant
+
+| Method | Endpoint | Authentication | Description |
+| POST | /api/matches/:id/ask | Public | Ask a question about the match |
+
+Example:
+json
+{
+  "question": "Who is the top scorer?"
+}
+ Admin
+
+| Method | Endpoint | Authentication | Description |
+| POST | /api/matches/:id/simulate | Admin | Trigger or control match simulation |
+| GET | /api/admin/overview | Admin | Get administrative statistics |
+
+ WebSocket Communication
+
+Krikbuzz Live supports both Socket.IO and raw WebSocket communication.
+
+Raw WebSocket
+
+Local connection:
+text
+ws://localhost:5000/ws?matchId=demo&since=15
+
+
+A client can reconnect using the last received sequence number.
+
+Example event:
+json
+{
+  "type": "ball",
+  "seq": 16,
+  "ball": {
+    "runs": 4
+  }
+}
+
+The server replays deliveries with sequence numbers greater than the supplied `since` value, in ascending order.
+ Socket.IO
+
+Local connection:
+
+text
+http://localhost:5000
+
+Supported paths:
+text
+/socket.io
+/ws
+
+Common events:
+
+- ball
+- commentary
+- match_update
+- over_complete
+- leaderboard
+- summary
+- chat
+ Reconnection Reliability
+
+The system uses a sequence-based replay mechanism:
+
+1. Every delivery receives a monotonically increasing sequence number.
+2. The delivery is persisted in MongoDB.
+3. The server buffers live events while replay is in progress.
+4. Historical deliveries are sent in ascending sequence order.
+5. Buffered live events are drained without duplicates.
+6. Normal live streaming resumes.
+
+This design aims to prevent missed or duplicated deliveries during network interruptions and concurrent writes.
+ AI Hallucination Prevention
+
+Krikbuzz Live uses MongoDB as the source of truth for match-related facts.
+
+The AI assistant follows these principles:
+
+- Match statistics are calculated from persisted match and ball data.
+- Deterministic answers are used for known factual questions.
+- Gemini receives verified match information as context.
+- Unsupported questions receive a refusal response.
+- AI commentary runs asynchronously without blocking live score delivery.
+
+Example refusal:
+
+text
+I don't have enough information in the current match data to answer that question.
+ Testing
+
+Run the backend test suite:
+
+bash
 cd backend
 npm test
-```
 
-Tests cover signup/login/JWT, admin vs fan authorization, legal vs illegal delivery scoring, monotonic `seq`, HTTP replay, raw `/ws` reconnect replay, 50 simultaneous WebSocket clients receiving a delivery within 1 second, prediction locking/duplication/scoring (10/3/0), leaderboard ties, chat rate limiting (429), moderation (422), Ask the Match grounding & refusal, and 3-highlight innings summaries.
 
----
+The project test suite is designed to cover:
 
-## Real-Time Reconnect Architecture
+- Signup and login.
+- JWT authentication.
+- Fan and admin authorization.
+- Cricket scoring calculations.
+- Legal and illegal deliveries.
+- Sequence number ordering.
+- HTTP delivery replay.
+- Raw WebSocket replay.
+- Concurrent WebSocket clients.
+- Prediction locking and duplicate prevention.
+- Prediction scoring.
+- Leaderboard tie ranking.
+- Chat rate limiting.
+- Chat moderation.
+- AI assistant grounding and refusal.
+- Innings summary generation.
 
-1. Every delivery atomically increments `Match.sequenceCounter` via `findOneAndUpdate($inc)` and is persisted in MongoDB with a unique `{ matchId: 1, seq: 1 }` index **before** broadcasting.
-2. When a client connects or reconnects with `since=15`:
-   - The server immediately marks the client state as `syncing = true` and buffers any live events emitted during the replay query.
-   - It queries MongoDB for `{ matchId, seq: { $gt: 15 } }` sorted ascending by `seq` and sends them in exact order while updating `lastSentSeq`.
-   - Next, it drains the live buffer, emitting only events with `seq > lastSentSeq`.
-   - Finally, it transitions to `syncing = false` for direct streaming, continuing to deduplicate by `seq > lastSentSeq`.
-3. Result: **zero missed deliveries and zero duplicates** even during concurrent writes or network flaps.
+The tests use mongodb-memory-server to run database-dependent tests without requiring an external MongoDB database.
+Feature Status
 
----
+The following table describes the intended implementation scope. Verify each feature against the deployed application and test suite before marking it as production-verified.
 
-## AI Hallucination Prevention
+| Feature | Status |
+| User Signup and Login | Implemented |
+| JWT Authentication | Implemented |
+| Fan and Admin Roles | Implemented |
+| Live Cricket Scoreboard | Implemented |
+| Ball-by-Ball Commentary | Implemented |
+| Real-Time WebSocket Updates | Implemented |
+| Reconnection Replay | Implemented |
+| Automatic Match Simulator | Implemented |
+| Over Prediction System | Implemented |
+| Live Leaderboard | Implemented |
+| Real-Time Fan Chat | Implemented |
+| AI Match Assistant | Implemented |
+| AI Commentary | Implemented |
+| AI Innings Summaries | Implemented |
+| Push Notifications | Implemented |
+| PWA Offline Support | Implemented |
+| Voice Input and Read-Aloud | Implemented |
 
-- **MongoDB as Single Source of Truth**: `buildMatchFacts()` aggregates authoritative live stats (scores, wickets, overs, run rates, top scorer, top bowler, last over balls, boundary counts) directly from persisted `Match` and `Ball` collections.
-- **Deterministic First-Pass Answering**: Core factual questions (score, top scorer, wickets, run rate, overs, last over, boundaries, player lookup) are answered straight from computed MongoDB facts.
-- **Strict Grounding Prompt & Refusal**: Open-ended questions passed to Gemini include *only* the verified JSON facts and explicit instructions to return `"I don't have enough information in the current match data to answer that question."` if the data is absent.
-- **Non-Blocking Commentary**: Ball deliveries are broadcast immediately using deterministic commentary, then enriched asynchronously when Gemini responds so AI latency or outages never delay the live feed.
+ AI Usage Log
 
----
+AI tools were used during development to assist with:
 
-## Scaling Architecture for 100,000 Concurrent Fans
+- Understanding and debugging implementation issues.
+- Reviewing frontend and backend code.
+- Improving API implementation.
+- Assisting with test development.
+- Understanding WebSocket communication and reconnection.
+- Integrating AI-powered match commentary and cricket Q&A.
+- Preparing technical documentation.
 
-*(Note: The current build has been tested for 50 simultaneous WebSocket clients on a single machine; it has **not** been load-tested to 100,000 concurrent connections. Below is the target production architecture for 100k concurrent fans.)*
+AI-generated suggestions and code were reviewed, adapted, and tested as part of the development process.
 
-1. **Layer 7 Load Balancer & TLS Termination**: AWS ALB / NGINX / Cloudflare distributing WebSocket and HTTP traffic across stateless backend pods using sticky sessions (or pure WebSocket transport to skip HTTP polling stickiness).
-2. **Horizontal Backend Cluster**: Run 10–20 Node.js instances (e.g., Kubernetes Deployment / ECS) behind an autoscaler; each handles ~5,000–10,000 idle WebSocket fan connections.
-3. **Redis Pub/Sub Backplane**: Enable `REDIS_URL` so `@socket.io/redis-adapter` and the raw `/ws` event bus broadcast each simulated delivery across *all* instances in milliseconds. Run the ball simulator as a **dedicated single leader worker** (distributed Redis lock) instead of inside every web replica.
-4. **MongoDB Optimization**: Compound indexes (`{ matchId: 1, seq: 1 }`, `{ matchId: 1, cycle: 1, innings: 1, over: 1 }`, `{ matchId: 1, timestamp: -1 }`), read replicas / secondary reads for replay APIs, and Redis caching for hot `GET /api/matches/:id` and leaderboard responses.
-5. **CDN & Edge Caching**: Serve the Vite React static bundle, PWA assets, and short-TTL cached public match snapshots via CloudFront/Cloudflare.
-6. **Connection Management**: Heartbeat timeouts, backpressure dropping of slow consumers with seq-based replay catch-up, and per-instance OS `ulimit` / TCP tuning.
+ Deployment
 
----
+Frontend Deployment
 
-## Deployment
+The React + Vite frontend can be deployed using:
+- Vercel
 
-- **Backend**: Deploy `backend/` to Render, Railway, Fly.io, AWS ECS, or a VPS running Node 20+. Configure all `.env` variables, MongoDB Atlas URI, and optional Redis URL.
-- **Frontend**: Run `npm run build` in `frontend/` and deploy `dist/` to Vercel, Netlify, or Cloudflare Pages with `VITE_API_URL` and `VITE_SOCKET_URL` pointing to the deployed backend URL.
+Build command:
+
+bash
+npm run build
+
+
+Output directory:
+
+<!-- text -->
+dist
+
+Configure the frontend environment variables:
+
+
+VITE_API_URL=https:https://krikbuzz-live-11.onrender.com
+VITE_SOCKET_URL=https://krikbuzz-live-11.onrender.com
+
+Use the exact variable names expected by your frontend source code.
+Backend Deployment
+
+The Node.js + Express backend can be deployed using:
+
+- Render
+- Railway
+- Fly.io
+- DigitalOcean
+- AWS
+
+For Render:
+
+| Setting | Value |
+| Root Directory | backend|
+| Build Command | npm install |
+| Start Command | npm start |
+
+Configure production environment variables in the hosting dashboard.
+
+Use MongoDB Atlas for the cloud database.
+Production Configuration
+
+Ensure the following are configured:
+
+- MongoDB Atlas connection.
+- Production JWT secret.
+- Admin credentials.
+- Vercel frontend URL in CORS configuration.
+- Gemini API key if AI integration is enabled.
+- Optional Redis configuration.
+- Optional Web Push VAPID keys.
+
+Future Improvements
+
+Potential improvements include:
+
+- Integration with official live cricket data providers.
+- More prediction categories and tournament-based competitions.
+- Advanced player statistics and analytics.
+- Distributed simulator leadership for multi-instance deployments.
+- Redis caching for frequently accessed match information.
+- Expanded automated load testing.
+- Improved mobile experience and accessibility.
+
+ Developer
+Project: Krikbuzz Live
+GitHub: [meenatchi2007](https://github.com/meenatchi2007)
+
+Repository:[Krikbuzz Live](https://github.com/meenatchi2007/krikbuzz-live)
+
+ License
+
+This project is developed as a learning and portfolio project. Add a suitable license file if you intend to distribute or reuse the source code publicly.
+
